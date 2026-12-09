@@ -1,0 +1,1 @@
+export const homePathFor = (role) => (role === "client" ? "/client" : "/technicien")

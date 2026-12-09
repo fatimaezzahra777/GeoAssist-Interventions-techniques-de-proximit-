@@ -1,2 +1,16 @@
 @import "tailwindcss";
 @import "leaflet/dist/leaflet.css";
+
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --color-cream: #f4efe9;
+  --color-ink: #0e0e0e;
+  --color-brand: #ff5b14;
+  --color-brand-600: #e84a05;
+  --color-muted: #6e6a66;
+  --color-line: #ddd5cc;
+}
+
+body {
+  @apply bg-cream font-sans text-ink antialiased;
+}
