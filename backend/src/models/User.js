@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import { geoPointDefinition } from "./geoPoint.js";
+import { pointSchema } from "./geoPoint.js";
 
 const userSchema = new mongoose.Schema({
     nom:{
@@ -17,7 +17,6 @@ const userSchema = new mongoose.Schema({
     motDePasse: {
         type: String,
         required: true,
-        unique: true,
         select: false
     },
     role: {
@@ -30,7 +29,7 @@ const userSchema = new mongoose.Schema({
         default: false
     },
     localisation: {
-        type: geoPointDefinition, 
+        type: pointSchema, 
         default: undefined
     },
     positionMajLe: {
