@@ -7,7 +7,7 @@ export const validate = (schemas) => (req, res, next) => {
 
         const { value, error } = schema.validate(req[part],{
             abortEarly: false,
-            stripUnkown: true,
+            stripUnknown: true,
             convert: true,
         });
         if(error){
@@ -16,7 +16,7 @@ export const validate = (schemas) => (req, res, next) => {
         }
 
         if(part === "query"){
-            req.validateQuery = value;
+            req.validatedQuery = value;
         } else {
             req[part] = value;
         }

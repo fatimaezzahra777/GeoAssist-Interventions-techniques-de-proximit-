@@ -14,7 +14,7 @@ export const authenticate = async(req, res, next) => {
         } catch {
         throw new AppError("Session absente ou expirée", 401);
         }
-        const user = await userRepository.findByEmailWithPassword(payload.sub);
+        const user = await userRepository.findById(payload.sub);
         if (!user) throw new AppError("session invalid", 401);
         req.user = user;
         next();
@@ -24,6 +24,6 @@ export const authenticate = async(req, res, next) => {
 };
 
 export const authorize = (...roles) => (req, res, next) =>
-    roles.includes(req,user.role)
+    roles.includes(req.user?.role)
         ? next()
         :next(new AppError("Acces refuse pour ce role", 403));
