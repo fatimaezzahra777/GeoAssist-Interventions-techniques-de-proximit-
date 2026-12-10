@@ -1,0 +1,11 @@
+import { http } from "./http.js";
+
+export const getInterventions = ({ statut, secteur } = {}) => {
+    const params = {};
+    if(statut) params.statut = statut;
+    if(secteur) params.secteur = secteur;
+    return http.get("/interventions", { params }).then((r) => r.data);
+};
+
+export const getIntervention = (id) => http.get(`/interventions/${id}`).then((r) => r.data);
+export const createIntervention = (payload) => http.post("/interventions", payload).then((r) => r.data);

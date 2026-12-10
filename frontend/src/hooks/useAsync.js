@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { getErrorMessage } from "../utils/errors.js";
 
-export function useAsync(asyncFn) {
+export function useAsync(asyncFn, deps = []) {
   const [state, setState] = useState({ data: null, loading: true, error: "" });
   const [tick, setTick] = useState(0);
 
@@ -14,7 +14,7 @@ export function useAsync(asyncFn) {
     return () => {
       cancelled = true;
     };
-  }, [tick]);
+  }, [tick, ...deps]);
 
   return { ...state, reload: () => setTick((t) => t + 1) };
 }

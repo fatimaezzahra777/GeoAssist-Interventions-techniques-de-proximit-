@@ -13,8 +13,10 @@ export default function ClientHome() {
       <p className="mt-3 max-w-xl text-muted">
         Gérez vos sites, signalez une panne et suivez vos interventions.
       </p>
-      <div className="mt-8">
-        <ButtonLink to="/client/sites" arrow>Gérer mes sites</ButtonLink>
+      <div className="mt-8 flex flex-wrap gap-3">
+        <ButtonLink to="/client/interventions/nouveau" arrow>Signaler une panne</ButtonLink>
+        <ButtonLink variant="outline" to="/client/interventions">Mes interventions</ButtonLink>
+        <ButtonLink variant="outline" to="/client/sites">Mes sites</ButtonLink>
       </div>
     </section>
   );

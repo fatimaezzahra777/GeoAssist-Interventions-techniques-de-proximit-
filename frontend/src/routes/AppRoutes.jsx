@@ -9,6 +9,9 @@ import { homePathFor } from "../utils/roles.js";
 import SitesPage from "../pages/client/SitesPage.jsx";
 import SiteCreatePage from "../pages/client/SiteCreatePage.jsx";
 import SiteEditPage from "../pages/client/SiteEditPage.jsx";
+import InterventionCreatePage from "../pages/client/InterventionCreatePage.jsx";
+import InterventionDetailPage from "../pages/client/interventionDetails.jsx";
+import InterventionsPage from "../pages/client/InterventionPage.jsx";
 
 const clientLinks = [
     { to: "/client", label: "Accueil" },
@@ -34,6 +37,9 @@ export default function AppRoutes() {
                 <Route path="sites" element={<SitesPage />} />
                 <Route path="sites/nouveau" element={<SiteCreatePage />} />
                 <Route path="sites/:id/modifier" element={<SiteEditPage />} />
+                <Route path="interventions" element={<InterventionsPage />} />
+                <Route path="interventions/nouveau" element={<InterventionCreatePage />} />
+                <Route path="interventions/:id" element={<InterventionDetailPage />} />
             </Route>
         </Route>
 

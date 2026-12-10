@@ -20,17 +20,18 @@ export default function SiteCard({ site }) {
         <h3 className="mt-4 text-lg font-bold leading-tight">{site.nom}</h3>
         <p className="mt-1 text-sm text-muted">{site.adresse}</p>
         <p className="mt-3 text-xs text-muted">{formatCoords(site.localisation.coordinates)}</p>
+        {site.verrouille && <p className="mt-2 text-xs font-medium text-muted">Point et secteur figés</p>}
       </div>
 
-      <div className="mt-5 flex items-center justify-between gap-3">
-        {site.verrouille ? (
-          <span className="text-xs font-medium text-muted">Point et secteur figés</span>
-        ) : (
-          <span />
-        )}
+      <div className="mt-5 flex flex-wrap justify-end gap-2">
         <ButtonLink variant="outline" to={`/client/sites/${site._id}/modifier`} className="px-5 py-2">
           Modifier
         </ButtonLink>
+        {secteur.actif && (
+          <ButtonLink to={`/client/interventions/nouveau?site=${site._id}`} className="px-5 py-2">
+            Signaler une panne
+          </ButtonLink>
+        )}
       </div>
     </article>
   );
