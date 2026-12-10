@@ -1,5 +1,6 @@
 import { useAuth } from "../../context/AuthContext.jsx";
 import Eyebrow from "../../components/common/Eyebrow.jsx";
+import { ButtonLink } from "../../components/common/Button.jsx";
 
 export default function ClientHome() {
   const { user } = useAuth();
@@ -12,6 +13,9 @@ export default function ClientHome() {
       <p className="mt-3 max-w-xl text-muted">
         Gérez vos sites, signalez une panne et suivez vos interventions.
       </p>
+      <div className="mt-8">
+        <ButtonLink to="/client/sites" arrow>Gérer mes sites</ButtonLink>
+      </div>
     </section>
   );
 }

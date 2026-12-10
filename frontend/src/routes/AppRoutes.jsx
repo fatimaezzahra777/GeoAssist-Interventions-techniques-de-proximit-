@@ -6,8 +6,14 @@ import ClientHome from "../pages/client/ClientHome.jsx";
 import TechnicienHome from "../pages/technicien/TechnicienHome.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { homePathFor } from "../utils/roles.js";
+import SitesPage from "../pages/client/SitesPage.jsx";
+import SiteCreatePage from "../pages/client/SiteCreatePage.jsx";
+import SiteEditPage from "../pages/client/SiteEditPage.jsx";
 
-const clientLinks = [{ to: "/client", label: "Accueil" }];
+const clientLinks = [
+    { to: "/client", label: "Accueil" },
+    { to: "/client/sites", label: "Mes sites" },
+];
 const technicienLinks = [{ to: "/technicien", label: "Accueil" }];
 
 function RoleRedirect(){
@@ -24,13 +30,16 @@ export default function AppRoutes() {
 
         <Route element={<ProtectedRoute role="client" />}>
             <Route path="/client" element={<AppShell space="Client" links={clientLinks} />}>
-            <Route index element={<ClientHome />} />
+                <Route index element={<ClientHome />} />
+                <Route path="sites" element={<SitesPage />} />
+                <Route path="sites/nouveau" element={<SiteCreatePage />} />
+                <Route path="sites/:id/modifier" element={<SiteEditPage />} />
             </Route>
         </Route>
 
         <Route element={<ProtectedRoute role="technicien" />}>
             <Route path="/technicien" element={<AppShell space="Technicien" links={technicienLinks} />}>
-            <Route index element={<TechnicienHome />} />
+                <Route index element={<TechnicienHome />} />
             </Route>
         </Route>
 
@@ -38,3 +47,4 @@ export default function AppRoutes() {
         </Routes>
     );
 }
+
