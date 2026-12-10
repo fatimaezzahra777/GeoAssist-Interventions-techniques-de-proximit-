@@ -1,0 +1,1 @@
+export const historyEntry = ({ statut, acteur, date = new Date() }) => ({ statut, acteur, date });
