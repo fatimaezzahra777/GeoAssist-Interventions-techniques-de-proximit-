@@ -1,5 +1,8 @@
 import { BaseRepository } from "./BaseRepository.js";
 import { Intervention } from "../models/Intervention.js";
+import { Site } from "../models/Site.js";
+import { Secteur } from "../models/Secteur.js";
+import { STATUT } from "../utils/statuts.js";
 
 class InterventionRepository extends BaseRepository{
     constructor(){
@@ -20,15 +23,54 @@ class InterventionRepository extends BaseRepository{
         .sort({ dateCreation: -1 });
     }
 
+    async hasActiveMission(technicienId) {
+        return Boolean(
+        await this.model.exists({
+            technicien: technicienId,
+            statut: { $in: [STATUT.AFFECTEE, STATUT.EN_COURS] },
+        })
+        );
+    }
+
     findByIdDetailed(id) {
-        return this.model
-        .findById(id)
-        .populate("site", "nom adresse localisation")
-        .populate("secteur", "code libelle actif")
-        .populate("client", "nom")
-        .populate("technicien", "nom")
-        .populate("historique.acteur", "nom role")
-        .populate("notes.auteur", "nom role");
+            return this.model
+            .findById(id)
+            .populate("site", "nom adresse localisation")
+            .populate("secteur", "code libelle actif")
+            .populate("client", "nom")
+            .populate("technicien", "nom")
+            .populate("historique.acteur", "nom role")
+            .populate("notes.auteur", "nom role");
+        }
+
+        findNearby({ coordinates, rayonKm, limit = 5 }) {
+        return this.model.aggregate([
+        {
+            $geoNear: {
+            near: { type: "Point", coordinates: [...coordinates] }, 
+            distanceField: "distanceM", 
+            maxDistance: rayonKm * 1000, 
+            spherical: true,
+            query: { statut: STATUT.A_PRENDRE },
+            },
+        },
+        { $limit: limit },
+        { $lookup: { from: Site.collection.name, localField: "site", foreignField: "_id", as: "siteDoc" } },
+        { $lookup: { from: Secteur.collection.name, localField: "secteur", foreignField: "_id", as: "secteurDoc" } },
+        { $unwind: "$siteDoc" },
+        { $unwind: "$secteurDoc" },
+        { $sort: { distanceM: 1, _id: 1 } },
+        {
+
+            $project: {
+            _id: 1,
+            titre: 1,
+            site: "$siteDoc.nom",
+            secteur: { code: "$secteurDoc.code", libelle: "$secteurDoc.libelle" },
+            distanceKm: { $round: [{ $divide: ["$distanceM", 1000] }, 2] }, 
+            },
+        },
+        ]);
     }
 }
 

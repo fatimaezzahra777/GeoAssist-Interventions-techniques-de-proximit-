@@ -1,9 +1,10 @@
 import { AppError } from "../utils/AppError.js";
-import { STATUT } from "../utils/status.js";
+import { STATUT } from "../utils/statuts.js";
 import { historyEntry } from "../utils/historique.js";
 import { siteRepository } from "../repositories/siteRepository.js";
 import { secteurRepository } from "../repositories/secteurRepository.js";
 import { interventionRepository } from "../repositories/interventionRepository.js";
+import { assertEligible } from "./technicienService.js";
 
 const idOf = (ref) => (ref ? String(ref._id ?? ref) : null);
 
@@ -47,4 +48,13 @@ export async function getIntervention(user, id) {
   if (ownerId !== idOf(user._id)) throw new AppError("Accès refusé à cette intervention", 403);
 
   return intervention;
+}
+
+
+export async function findNearby(technicien, rayonKm) {
+  await assertEligible(technicien);
+  return interventionRepository.findNearby({
+    coordinates: technicien.localisation.coordinates,
+    rayonKm,
+  });
 }

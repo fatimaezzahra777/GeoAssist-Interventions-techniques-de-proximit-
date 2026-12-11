@@ -5,6 +5,7 @@ import { validate } from "../middlewares/validate.js";
 import {
   createInterventionSchema,
   listInterventionSchema,
+  prochesSchema,
   interventionIdSchema,
 } from "../validators/interventionValidator.js";
 
@@ -14,6 +15,7 @@ router.use(authenticate);
 
 router.get("/", validate(listInterventionSchema), interventionController.list);
 router.post("/", authorize("client"), validate(createInterventionSchema), interventionController.create);
+router.get("/proches", authorize("technicien"), validate(prochesSchema), interventionController.proches);
 router.get("/:id", validate(interventionIdSchema), interventionController.getOne);
 
 export default router;

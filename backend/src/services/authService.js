@@ -6,11 +6,15 @@ import { userRepository } from "../repositories/userRepository.js";
 const MESSAGE_INVALIDE = "Email ou mot de passe incorrecte";
 
 export const toPublicUser = (user) => ({
-    id: user._id,
-    nom: user.nom,
-    email: user.email,
-    role: user.role,
-    disponible: user.disponible,
+  id: user._id,
+  nom: user.nom,
+  email: user.email,
+  role: user.role,
+  disponible: user.disponible,
+  ...(user.role === "technicien" && {
+    localisation: user.localisation ?? null,
+    positionMajLe: user.positionMajLe ?? null,
+  }),
 });
 
 export async function login(email, motDePasse) {

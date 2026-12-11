@@ -13,3 +13,7 @@ export const list = asyncHandler(async (req, res) => {
 export const getOne = asyncHandler(async (req, res) => {
     res.json(await interventionService.getIntervention(req.user, req.params.id));
 });
+
+export const proches = asyncHandler(async (req, res) => {
+  res.json(await interventionService.findNearby(req.user, req.validatedQuery.rayon));
+});
