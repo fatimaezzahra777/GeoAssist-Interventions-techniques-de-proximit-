@@ -78,7 +78,7 @@ export default function InterventionDetailPage() {
                     {it.notes.map((n, i) => (
                       <li key={i} className="rounded-2xl bg-cream px-4 py-3">
                         <p className="text-sm">{n.texte}</p>
-                        <p className="mt-1 text-xs text-muted">{n.auteur?.nom} · {formatDateTime(n.date)}</p>
+                        <p className="mt-1 text-xs text-muted">{n.auteur?.nom} · {formDateTime(n.date)}</p>
                       </li>
                     ))}
                   </ul>
@@ -97,7 +97,7 @@ export default function InterventionDetailPage() {
                   <InfoRow label="Technicien">{it.technicien?.nom ?? "Pas encore pris en charge"}</InfoRow>
                   {it.dateCloture && (
                     <>
-                      <InfoRow label="Clôturée le">{formatDateTime(it.dateCloture)}</InfoRow>
+                      <InfoRow label="Clôturée le">{formDateTime(it.dateCloture)}</InfoRow>
                       <InfoRow label="Délai de résolution">{formatDuration(it.dateCreation, it.dateCloture)}</InfoRow>
                     </>
                   )}

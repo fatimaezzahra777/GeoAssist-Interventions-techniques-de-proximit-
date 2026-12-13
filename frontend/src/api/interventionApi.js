@@ -11,3 +11,9 @@ export const getIntervention = (id) => http.get(`/interventions/${id}`).then((r)
 export const createIntervention = (payload) => http.post("/interventions", payload).then((r) => r.data);
 export const getProches = (rayon) =>
     http.get("/interventions/proches", { params: { rayon } }).then((r) => r.data);
+
+export const prendreEnCharge = (id, rayon) =>
+  http.patch(`/interventions/${id}/prise-en-charge`, { rayon }).then((r) => r.data);
+
+export const changerStatut = (id, statut) =>
+  http.patch(`/interventions/${id}/statut`, { statut }).then((r) => r.data);

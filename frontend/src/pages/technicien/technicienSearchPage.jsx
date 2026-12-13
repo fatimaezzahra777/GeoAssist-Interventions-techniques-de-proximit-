@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext.jsx";
-import { getProches } from "../../api/interventionApi.js";
+import { getProches, prendreEnCharge } from "../../api/interventionApi.js";
 import { getErrorMessage } from "../../utils/errors.js";
+import { useActiveMission } from "../../hooks/useActiveMission.js";
 import { boundsAround } from "../../utils/geo.js";
 import Eyebrow from "../../components/common/Eyebrow.jsx";
 import Alert from "../../components/common/Alert.jsx";
@@ -17,6 +18,8 @@ const CHIPS = [1, 5, 10, 25, 50];
 
 export default function TechnicienSearchPage() {
   const { user } = useAuth();
+  const navigate = useNavigate();
+  const { active } = useActiveMission();
   const position = user.localisation?.coordinates ?? null;
 
   const [rayon, setRayon] = useState("5"); 
@@ -25,8 +28,10 @@ export default function TechnicienSearchPage() {
   const [searchedRayon, setSearchedRayon] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [takingId, setTakingId] = useState(null);
 
-  const ready = user.disponible && Boolean(position);
+
+  const ready = user.disponible && Boolean(position) && !active;
   const rayonNum = Number(rayon);
   const rayonValid = rayon !== "" && rayonNum >= 0.1 && rayonNum <= 50;
 
@@ -50,6 +55,27 @@ export default function TechnicienSearchPage() {
     }
   };
 
+  const takeOver = async (item) => {
+    setTakingId(item._id);
+    setError("");
+    try {
+      await prendreEnCharge(item._id, searchedRayon);
+      navigate(`/technicien/missions/${item._id}`, {
+        state: { flash: "Intervention prise en charge. Elle vous est maintenant affectée." },
+      });
+    } catch (err) {
+      setError(getErrorMessage(err));
+      setTakingId(null);
+      if ([403, 409].includes(err.response?.status)) {
+        try {
+          setResults(await getProches(searchedRayon));
+        } catch {
+          setResults(null);
+        }
+      }
+    }
+  };
+
   const changeRayon = (value) => {
     setRayon(String(value));
     setFieldError("");
@@ -68,6 +94,12 @@ export default function TechnicienSearchPage() {
             <Alert>
               Vous êtes indisponible : activez votre disponibilité pour chercher.{" "}
               <Link to="/technicien" className="font-semibold underline">Aller à mon espace</Link>
+            </Alert>
+          )}
+          {active && (
+            <Alert>
+              Vous avez déjà une mission active : <strong>{active.titre}</strong>. Terminez-la avant d'en prendre une autre.{" "}
+              <Link to={`/technicien/missions/${active._id}`} className="font-semibold underline">Voir la mission</Link>
             </Alert>
           )}
           {!position && (
@@ -139,7 +171,14 @@ export default function TechnicienSearchPage() {
                 proche à la plus éloignée.
               </p>
               {results.map((item, i) => (
-                <ResultCard key={item._id} rank={i + 1} item={item} />
+                <ResultCard
+                  key={item._id}
+                  rank={i + 1}
+                  item={item}
+                  onTake={takeOver}
+                  taking={takingId === item._id}
+                  disabled={takingId !== null || Boolean(active)}
+                />
               ))}
             </div>
           )}

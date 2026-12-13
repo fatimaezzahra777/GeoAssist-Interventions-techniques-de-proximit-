@@ -13,7 +13,7 @@ import SiteEditPage from "../pages/client/SiteEditPage.jsx";
 import InterventionCreatePage from "../pages/client/InterventionCreatePage.jsx";
 import InterventionDetailPage from "../pages/client/interventionDetails.jsx";
 import InterventionsPage from "../pages/client/InterventionPage.jsx";
-
+import MissionsPage from "../pages/technicien/MissionPage.jsx";
 const clientLinks = [
     { to: "/client", label: "Accueil" },
     { to: "/client/sites", label: "Mes sites" },
@@ -21,6 +21,7 @@ const clientLinks = [
 const technicienLinks = [
     { to: "/technicien", label: "Accueil", end: true },
     { to: "/technicien/recherche", label: "Rechercher" },
+    { to: "/technicien/missions", label: "Mes missions" },
 ];
 
 function RoleRedirect(){
@@ -51,6 +52,8 @@ export default function AppRoutes() {
             <Route path="/technicien" element={<AppShell space="Technicien" links={technicienLinks} />}>
                 <Route index element={<TechnicienHome />} />
                 <Route path="recherche" element={<TechnicienSearchPage />} />
+                <Route path="missions" element={<MissionsPage />} />
+                <Route path="missions/:id" element={<InterventionDetailPage />} />
             </Route>
         </Route>
 
