@@ -5,8 +5,10 @@ import { validate } from "../middlewares/validate.js";
 import {
   createInterventionSchema,
   listInterventionSchema,
-  prochesSchema,
   interventionIdSchema,
+  prochesSchema,
+  priseEnChargeSchema,
+  changeStatutSchema,
 } from "../validators/interventionValidator.js";
 
 const router = Router();
@@ -17,5 +19,7 @@ router.get("/", validate(listInterventionSchema), interventionController.list);
 router.post("/", authorize("client"), validate(createInterventionSchema), interventionController.create);
 router.get("/proches", authorize("technicien"), validate(prochesSchema), interventionController.proches);
 router.get("/:id", validate(interventionIdSchema), interventionController.getOne);
+router.patch("/:id/prise-en-charge", authorize("technicien"), validate(priseEnChargeSchema), interventionController.takeOver);
+router.patch("/:id/statut", authorize("technicien"), validate(changeStatutSchema), interventionController.changeStatus);
 
 export default router;

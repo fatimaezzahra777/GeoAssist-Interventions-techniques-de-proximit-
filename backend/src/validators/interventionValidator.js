@@ -1,6 +1,13 @@
 import Joi from "joi";
 import { objectId, idParamsSchema } from "./commonSchemas.js";
-import { STATUTS } from "../utils/statuts.js";
+import { STATUTS, STATUT } from "../utils/statuts.js";
+
+const rayon = Joi.number().min(0.1).max(50).required().messages({
+  "number.base": "Le rayon doit être un nombre",
+  "number.min": "Le rayon doit être compris entre 0,1 et 50 km",
+  "number.max": "Le rayon doit être compris entre 0,1 et 50 km",
+  "any.required": "Le rayon est requis",
+});
 
 export const createInterventionSchema = {
     body: Joi.object({
@@ -19,8 +26,24 @@ export const listInterventionSchema = {
 
 export const prochesSchema = {
     query: Joi.object({
-        rayon: Joi.number().positive().max(100).default(10),
+        rayon: Joi.number().min(0.1).max(50).default(10),
     }),
 };
 
 export const interventionIdSchema = idParamsSchema;
+
+export const priseEnChargeSchema = {
+  ...idParamsSchema,
+  body: Joi.object({ rayon }),
+};
+
+
+export const changeStatutSchema = {
+  ...idParamsSchema,
+  body: Joi.object({
+    statut: Joi.string().valid(STATUT.EN_COURS, STATUT.TERMINEE).required().messages({
+      "any.only": "Le statut cible doit être « en_cours » ou « terminee »",
+      "any.required": "Le statut cible est requis",
+    }),
+  }),
+};

@@ -5,6 +5,7 @@ import { siteRepository } from "../repositories/siteRepository.js";
 import { secteurRepository } from "../repositories/secteurRepository.js";
 import { interventionRepository } from "../repositories/interventionRepository.js";
 import { assertEligible } from "./technicienService.js";
+import { buildTakeOverUpdate, buildTransitionUpdate, STATUT_REQUIS } from "../utils/transitions.js";
 
 const idOf = (ref) => (ref ? String(ref._id ?? ref) : null);
 
@@ -57,4 +58,58 @@ export async function findNearby(technicien, rayonKm) {
     coordinates: technicien.localisation.coordinates,
     rayonKm,
   });
+}
+
+export async function takeOver(technicien, id, rayonKm) {
+  await assertEligible(technicien);
+
+  let taken;
+  try {
+    taken = await interventionRepository.takeOver({
+      id,
+      coordinates: technicien.localisation.coordinates,
+      rayonKm,
+      update: buildTakeOverUpdate(technicien._id),
+    });
+  } catch (err) {
+
+    if (err.code === 11000) throw new AppError("Vous avez déjà une mission active", 409);
+    throw err;
+  }
+  if (taken) return taken;
+
+
+  const current = await interventionRepository.findById(id);
+  if (!current) throw new AppError("Intervention introuvable", 404);
+  if (current.statut !== STATUT.A_PRENDRE) {
+    throw new AppError("Cette intervention a déjà été prise en charge", 409);
+  }
+  throw new AppError("Cette intervention est hors de votre rayon de recherche", 403);
+}
+
+
+export async function changeStatus(technicien, id, cible) {
+  const current = await interventionRepository.findById(id);
+  if (!current) throw new AppError("Intervention introuvable", 404);
+  if (idOf(current.technicien) !== idOf(technicien._id)) {
+    throw new AppError("Accès refusé à cette intervention", 403);
+  }
+
+  const requis = STATUT_REQUIS[cible];
+  if (current.statut !== requis) {
+    throw new AppError(
+      `Transition invalide : l'intervention est « ${current.statut} », elle doit être « ${requis} » pour passer à « ${cible} »`,
+      409
+    );
+  }
+
+
+  const updated = await interventionRepository.transition({
+    id,
+    technicienId: technicien._id,
+    from: requis,
+    update: buildTransitionUpdate(cible, technicien._id),
+  });
+  if (!updated) throw new AppError("Transition invalide : l'état de l'intervention a changé", 409);
+  return updated;
 }

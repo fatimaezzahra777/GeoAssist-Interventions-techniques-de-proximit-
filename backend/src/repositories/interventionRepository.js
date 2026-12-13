@@ -3,6 +3,7 @@ import { Intervention } from "../models/Intervention.js";
 import { Site } from "../models/Site.js";
 import { Secteur } from "../models/Secteur.js";
 import { STATUT } from "../utils/statuts.js";
+import { EARTH_RADIUS_KM } from "../utils/geo.js";
 
 class InterventionRepository extends BaseRepository{
     constructor(){
@@ -71,6 +72,27 @@ class InterventionRepository extends BaseRepository{
             },
         },
         ]);
+    }
+
+     takeOver({ id, coordinates, rayonKm, update }) {
+        return this.model.findOneAndUpdate(
+        {
+            _id: id,
+            statut: STATUT.A_PRENDRE,
+            technicien: null,
+            localisation: { $geoWithin: { $centerSphere: [[...coordinates], rayonKm / EARTH_RADIUS_KM] } },
+        },
+        update,
+        { new: true, runValidators: true }
+        );
+    }
+
+    transition({ id, technicienId, from, update }) {
+        return this.model.findOneAndUpdate(
+        { _id: id, technicien: technicienId, statut: from },
+        update,
+        { new: true, runValidators: true }
+        );
     }
 }
 

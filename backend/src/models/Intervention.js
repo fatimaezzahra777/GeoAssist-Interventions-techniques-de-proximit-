@@ -62,7 +62,7 @@ const interventionsSchema = new mongoose.Schema({
     },
     site: {
         type: mongoose.Schema.Types.ObjectId,
-        ref: "User",
+        ref: "Site",
         required: true
     },
     secteur: { 
@@ -103,5 +103,7 @@ const interventionsSchema = new mongoose.Schema({
 },
 { timestamps: true }
 )
+
+interventionsSchema.index({ localisation: "2dsphere" });
 
 export const Intervention = mongoose.model("Intervention", interventionsSchema);
