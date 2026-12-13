@@ -9,3 +9,5 @@ export const getInterventions = ({ statut, secteur } = {}) => {
 
 export const getIntervention = (id) => http.get(`/interventions/${id}`).then((r) => r.data);
 export const createIntervention = (payload) => http.post("/interventions", payload).then((r) => r.data);
+export const getProches = (rayon) =>
+    http.get("/interventions/proches", { params: { rayon } }).then((r) => r.data);

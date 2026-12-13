@@ -4,6 +4,7 @@ import AppShell from "../components/layout/AppShell.jsx";
 import Login from "../pages/auth/Login.jsx";
 import ClientHome from "../pages/client/ClientHome.jsx";
 import TechnicienHome from "../pages/technicien/TechnicienHome.jsx";
+import TechnicienSearchPage from "../pages/technicien/technicienSearchPage.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { homePathFor } from "../utils/roles.js";
 import SitesPage from "../pages/client/SitesPage.jsx";
@@ -17,7 +18,10 @@ const clientLinks = [
     { to: "/client", label: "Accueil" },
     { to: "/client/sites", label: "Mes sites" },
 ];
-const technicienLinks = [{ to: "/technicien", label: "Accueil" }];
+const technicienLinks = [
+    { to: "/technicien", label: "Accueil", end: true },
+    { to: "/technicien/recherche", label: "Rechercher" },
+];
 
 function RoleRedirect(){
     const { user, loading } = useAuth();
@@ -46,6 +50,7 @@ export default function AppRoutes() {
         <Route element={<ProtectedRoute role="technicien" />}>
             <Route path="/technicien" element={<AppShell space="Technicien" links={technicienLinks} />}>
                 <Route index element={<TechnicienHome />} />
+                <Route path="recherche" element={<TechnicienSearchPage />} />
             </Route>
         </Route>
 

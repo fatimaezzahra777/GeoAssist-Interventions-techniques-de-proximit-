@@ -13,7 +13,7 @@ import SelectField from "../../components/common/SelectField.jsx";
 import TextareaField from "../../components/common/TextareaField.jsx";
 import MapView from "../../components/map/MapView.jsx";
 
-export default function interventionCreatePage(){
+export default function InterventionCreatePage(){
     const navigate = useNavigate();
     const [params] = useSearchParams();
     const { data: sites, loading, error } = useAsync(getSites);
