@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import { BaseRepository } from "./BaseRepository.js";
 import { Intervention } from "../models/Intervention.js";
 import { Site } from "../models/Site.js";
@@ -94,6 +95,52 @@ class InterventionRepository extends BaseRepository{
         { new: true, runValidators: true }
         );
     }
+     addNote({ id, note }) {
+        return this.model.findOneAndUpdate(
+            { _id: id, statut: { $ne: STATUT.TERMINEE } },
+            { $push: { notes: note } },
+            { new: true, runValidators: true }
+            );
+    }
+
+     statsBySecteur({ clientId, period = {} }) {
+    return this.model.aggregate([
+      { $match: { client: new mongoose.Types.ObjectId(String(clientId)), ...period } },
+      {
+        $group: {
+          _id: "$secteur",
+          total: { $sum: 1 },
+          terminees: { $sum: { $cond: [{ $eq: ["$statut", STATUT.TERMINEE] }, 1, 0] } },
+          delaiMoyenMin: {
+            $avg: {
+              $cond: [
+                { $eq: ["$statut", STATUT.TERMINEE] },
+                { $divide: [{ $subtract: ["$dateCloture", "$dateCreation"] }, 60000] },
+                null,
+              ],
+            },
+          },
+        },
+      },
+      { $lookup: { from: Secteur.collection.name, localField: "_id", foreignField: "_id", as: "secteur" } },
+      { $unwind: "$secteur" },
+      {
+        $project: {
+          _id: 0,
+          secteurId: "$_id",
+          code: "$secteur.code",
+          libelle: "$secteur.libelle",
+          actif: "$secteur.actif",
+          total: 1,
+          terminees: 1,
+          delaiMoyenMin: {
+            $cond: [{ $eq: ["$terminees", 0] }, null, { $round: ["$delaiMoyenMin", 1] }],
+          },
+        },
+      },
+      { $sort: { code: 1 } },
+    ]);
+  }
 }
 
 export const interventionRepository = new InterventionRepository();

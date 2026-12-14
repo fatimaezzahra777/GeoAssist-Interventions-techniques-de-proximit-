@@ -40,14 +40,16 @@ export function listInterventions(user, { statut, secteur } = {}) {
   return interventionRepository.findForList(filter);
 }
 
+function assertParticipant(user, intervention) {
+  const ownerId = user.role === "client" ? idOf(intervention.client) : idOf(intervention.technicien);
+  if (ownerId !== idOf(user._id)) throw new AppError("Accès refusé à cette intervention", 403);
+}
+
 
 export async function getIntervention(user, id) {
   const intervention = await interventionRepository.findByIdDetailed(id);
   if (!intervention) throw new AppError("Intervention introuvable", 404);
-
-  const ownerId = user.role === "client" ? idOf(intervention.client) : idOf(intervention.technicien);
-  if (ownerId !== idOf(user._id)) throw new AppError("Accès refusé à cette intervention", 403);
-
+  assertParticipant(user, intervention);
   return intervention;
 }
 
@@ -112,4 +114,20 @@ export async function changeStatus(technicien, id, cible) {
   });
   if (!updated) throw new AppError("Transition invalide : l'état de l'intervention a changé", 409);
   return updated;
+}
+
+export async function addNote(user, id, texte) {
+  const current = await interventionRepository.findById(id);
+  if (!current) throw new AppError("Intervention introuvable", 404);
+  assertParticipant(user, current);
+
+  const CLOTUREE = "Cette intervention est clôturée : impossible d'ajouter une note";
+  if (current.statut === STATUT.TERMINEE) throw new AppError(CLOTUREE, 409);
+
+  const note = { texte, auteur: user._id, date: new Date() };
+  // Le statut est revérifié dans la requête (la clôture a pu arriver entre-temps)
+  const updated = await interventionRepository.addNote({ id, note });
+  if (!updated) throw new AppError(CLOTUREE, 409);
+
+  return { texte: note.texte, date: note.date, auteur: { _id: user._id, nom: user.nom, role: user.role } };
 }

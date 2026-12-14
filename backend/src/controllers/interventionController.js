@@ -25,3 +25,7 @@ export const takeOver = asyncHandler(async (req, res) => {
 export const changeStatus = asyncHandler(async (req, res) => {
   res.json(await interventionService.changeStatus(req.user, req.params.id, req.body.statut));
 });
+
+export const addNote = asyncHandler(async (req, res) => {
+  res.status(201).json(await interventionService.addNote(req.user, req.params.id, req.body.texte));
+});

@@ -47,3 +47,15 @@ export const changeStatutSchema = {
     }),
   }),
 };
+
+export const addNoteSchema = {
+  ...idParamsSchema,
+  body: Joi.object({
+    texte: Joi.string().trim().min(1).max(1000).required().messages({
+      "string.base": "Le texte de la note doit être une chaîne de caractères",
+      "string.empty": "La note ne peut pas être vide",
+      "string.max": "La note ne doit pas dépasser 1000 caractères",
+      "any.required": "Le texte de la note est requis",
+    }),
+  }),
+};
