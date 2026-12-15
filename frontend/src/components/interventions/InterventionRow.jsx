@@ -5,7 +5,7 @@ import { formDateTime } from "../../utils/dates.js";
 export default function InterventionRow({ intervention: it,basePath = "/client/interventions", mode = "client", highlight = false, }){
     return (
          <Link to={`${basePath}/${it._id}`}
-            className={`grid items-center gap-3 rounded-3xl border bg-white p-5 transition hover:border-ink sm:grid-cols-[1fr_auto] ${
+            className={`grid items-center gap-3 rounded-lg border bg-white p-5 transition hover:border-ink sm:grid-cols-[1fr_auto] ${
                 highlight ? "border-brand ring-2 ring-brand/20" : "border-line"
             }`}
             >

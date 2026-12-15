@@ -10,14 +10,6 @@ export class BaseRepository{
         return this.model.findById(id);
     }
 
-    findOne(filter) {
-        return this.model.findOne(filter);
-    }
-
-    find(filter = {}) {
-        return this.model.find(filter);
-    }
-
     updateById(id, data) {
         return this.model.findByIdAndUpdate(id, data, { new: true, runValidators: true });
     }

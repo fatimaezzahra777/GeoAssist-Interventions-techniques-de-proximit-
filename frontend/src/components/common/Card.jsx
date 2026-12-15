@@ -1,7 +1,7 @@
 export default function Card({ title, children, className = "" }) {
   return (
-    <div className={`rounded-3xl border border-line bg-white p-6 ${className}`}>
-      {title && <h2 className="mb-5 text-lg font-bold">{title}</h2>}
+    <div className={`rounded-lg border border-line bg-white p-4 ${className}`}>
+      {title && <h2 className="mb-4 text-base font-semibold">{title}</h2>}
       {children}
     </div>
   );

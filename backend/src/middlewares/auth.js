@@ -1,6 +1,7 @@
 import jwt from "jsonwebtoken";
 import { AppError } from "../utils/AppError.js";
 import { userRepository } from "../repositories/userRepository.js";
+import { env } from "../config/env.js";
 
 export const authenticate = async(req, res, next) => {
     try{
@@ -10,7 +11,7 @@ export const authenticate = async(req, res, next) => {
 
         let payload;
         try {
-        payload = jwt.verify(token, process.env.JWT_SECRET);
+        payload = jwt.verify(token, env.jwtSecret);
         } catch {
         throw new AppError("Session absente ou expirée", 401);
         }

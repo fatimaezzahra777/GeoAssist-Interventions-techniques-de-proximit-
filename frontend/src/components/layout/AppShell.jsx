@@ -7,16 +7,16 @@ export default function AppShell({ space, links = [] }) {
   const { user, logout } = useAuth();
 
   return (
-    <div className="min-h-screen bg-cream text-ink">
-      <header className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-6 py-5">
+    <div className="min-h-screen bg-gray-50 text-ink">
+      <header className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-5 md:flex-nowrap">
         <div className="flex items-center gap-4">
           <Logo />
-          <span className="hidden rounded-full bg-brand/10 px-3 py-1 text-xs font-semibold text-brand sm:block">
+          <span className="hidden rounded-md bg-brand/10 px-2 py-1 text-xs font-medium text-brand sm:block">
             Espace {space}
           </span>
         </div>
 
-        <nav className="hidden gap-8 text-sm font-medium md:flex">
+        <nav className="order-3 flex w-full flex-wrap gap-x-5 gap-y-2 text-sm font-medium md:order-none md:w-auto md:flex-nowrap md:gap-8">
           {links.map((l) => (
             <NavLink
               key={l.to}

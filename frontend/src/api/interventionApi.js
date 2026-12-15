@@ -17,3 +17,5 @@ export const prendreEnCharge = (id, rayon) =>
 
 export const changerStatut = (id, statut) =>
   http.patch(`/interventions/${id}/statut`, { statut }).then((r) => r.data);
+
+export const addNote = (id, texte) => http.post(`/interventions/${id}/notes`, { texte }).then((r) => r.data);

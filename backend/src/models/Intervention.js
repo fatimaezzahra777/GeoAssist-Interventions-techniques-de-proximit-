@@ -1,13 +1,12 @@
 import mongoose from "mongoose";
 import { pointSchema } from "./geoPoint.js";
-
-export const STATUS = ["a_prendre_en_charge", "affectee", "en_cours", "terminee"];
+import { STATUTS } from "../utils/statuts.js";
 
 const historiqueSchema = new mongoose.Schema(
     {
         statut: {
             type: String,
-            enum: STATUS,
+            enum: STATUTS,
             required: true
         },
         acteur: {
@@ -75,13 +74,19 @@ const interventionsSchema = new mongoose.Schema({
         ref: "User", 
         default: null 
     },
+    technicienActif: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "User",
+        default: undefined,
+        select: false,
+    },
     localisation: {
         type: pointSchema,
         required: true
     },
     statut: {
         type: String,
-        enum: STATUS,
+        enum: STATUTS,
         default: "a_prendre_en_charge"
     },
     historique: {
@@ -105,5 +110,6 @@ const interventionsSchema = new mongoose.Schema({
 )
 
 interventionsSchema.index({ localisation: "2dsphere" });
+interventionsSchema.index({ technicienActif: 1 }, { unique: true, sparse: true });
 
 export const Intervention = mongoose.model("Intervention", interventionsSchema);

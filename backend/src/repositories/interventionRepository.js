@@ -5,6 +5,24 @@ import { Secteur } from "../models/Secteur.js";
 import { STATUT } from "../utils/statuts.js";
 import { EARTH_RADIUS_KM } from "../utils/geo.js";
 
+const statsGroup = (secteur) => ({
+    _id: secteur,
+    total: { $sum: 1 },
+    terminees: { $sum: { $cond: [{ $eq: ["$statut", STATUT.TERMINEE] }, 1, 0] } },
+    delaiMoyenMin: { $avg: { $cond: [
+        { $and: [{ $eq: ["$statut", STATUT.TERMINEE] }, { $ne: ["$dateCloture", null] }] },
+        { $divide: [{ $subtract: ["$dateCloture", "$dateCreation"] }, 60000] },
+        null,
+    ] } },
+});
+
+const statsProjection = {
+    _id: 0,
+    total: 1,
+    terminees: 1,
+    delaiMoyenMin: { $round: ["$delaiMoyenMin", 1] },
+};
+
 class InterventionRepository extends BaseRepository{
     constructor(){
         super(Intervention);
@@ -93,6 +111,57 @@ class InterventionRepository extends BaseRepository{
         update,
         { new: true, runValidators: true }
         );
+    }
+
+    addNote({ id, ownerField, ownerId, note }) {
+        return this.model.findOneAndUpdate(
+            { _id: id, [ownerField]: ownerId, statut: { $ne: STATUT.TERMINEE } },
+            { $push: { notes: note } },
+            { new: true, runValidators: true }
+        )
+        .populate("notes.auteur", "nom role")
+        .select("notes");
+    }
+
+    async statsBySecteur({ clientId, debut, fin }) {
+        const match = { client: clientId };
+        if (debut || fin) {
+            match.dateCreation = {};
+            if (debut) match.dateCreation.$gte = debut;
+            if (fin) {
+                const end = new Date(fin);
+                end.setUTCDate(end.getUTCDate() + 1);
+                match.dateCreation.$lt = end;
+            }
+        }
+
+        const [stats] = await this.model.aggregate([
+            { $match: match },
+            { $facet: {
+                secteurs: [
+                    { $group: statsGroup("$secteur") },
+                    { $lookup: { from: Secteur.collection.name, localField: "_id", foreignField: "_id", as: "secteur" } },
+                    { $unwind: "$secteur" },
+                    { $sort: { "secteur.code": 1 } },
+                    { $project: {
+                        ...statsProjection,
+                        secteurId: "$_id",
+                        code: "$secteur.code",
+                        libelle: "$secteur.libelle",
+                        actif: "$secteur.actif",
+                    } },
+                ],
+                totaux: [
+                    { $group: statsGroup(null) },
+                    { $project: statsProjection },
+                ],
+            } },
+        ]);
+
+        return {
+            secteurs: stats?.secteurs ?? [],
+            totaux: stats?.totaux[0] ?? { total: 0, terminees: 0, delaiMoyenMin: null },
+        };
     }
 }
 

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useAuth } from "../../context/AuthContext.jsx";
-import { updatePosition } from "../../api/technicienApi.jsx";
+import { updatePosition } from "../../api/technicienApi.js";
 import { getErrorMessage } from "../../utils/errors.js";
 import { formatCoords, toPoint } from "../../utils/geo.js";
 import { formDateTime } from "../../utils/dates.js";
@@ -105,9 +105,7 @@ export default function PositionCard() {
 
         {manual ? (
           <div className="space-y-3">
-            <p className="text-sm text-muted">
-              {draft ? `Point choisi : ${formatCoords(draft)}` : "Cliquez sur la carte pour choisir votre position."}
-            </p>
+            {draft && <p className="text-sm text-muted">{formatCoords(draft)}</p>}
             <div className="flex flex-wrap gap-3">
               <Button disabled={!draft || busy} onClick={() => save(draft)}>
                 {saving ? "Enregistrement…" : "Enregistrer cette position"}

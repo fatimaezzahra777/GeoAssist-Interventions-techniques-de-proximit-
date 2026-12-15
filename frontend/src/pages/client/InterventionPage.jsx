@@ -1,9 +1,8 @@
-import { Link, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import { getInterventions } from "../../api/interventionApi.js";
 import { getSecteurs } from "../../api/secteursApi.js";
 import { useAsync } from "../../hooks/useAsync.js";
 import { STATUT_OPTIONS } from "../../utils/statuts.js";
-import Eyebrow from "../../components/common/Eyebrow.jsx";
 import Alert from "../../components/common/Alert.jsx";
 import Button, { ButtonLink } from "../../components/common/Button.jsx";
 import EmptyState from "../../components/common/EmptyState.jsx";
@@ -33,12 +32,9 @@ export default function InterventionsPage() {
         <section className="pt-6">
         <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-            <Eyebrow>Mes interventions</Eyebrow>
-            <h1 className="mt-5 text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl">
-                Suivez vos <span className="text-brand">pannes</span>.
-            </h1>
+            <h1 className="text-2xl font-semibold">Mes interventions</h1>
             </div>
-            <ButtonLink to="/client/interventions/nouveau" arrow>
+            <ButtonLink to="/client/interventions/nouveau">
             Signaler une panne
             </ButtonLink>
         </div>
@@ -71,34 +67,28 @@ export default function InterventionsPage() {
             </Alert>
             )}
 
-            {loading && !items && [0, 1, 2].map((i) => <div key={i} className="h-28 animate-pulse rounded-3xl bg-white/70" />)}
+            {loading && !items && [0, 1, 2].map((i) => <div key={i} className="h-28 animate-pulse rounded-lg bg-white/70" />)}
 
             {items && items.length === 0 && !error && (
             hasFilters ? (
-                <EmptyState title="Aucun résultat" text="Aucune intervention ne correspond à ces filtres.">
+                <EmptyState title="Aucun résultat">
                 <Button variant="outline" onClick={() => setParams({}, { replace: true })}>Réinitialiser les filtres</Button>
                 </EmptyState>
             ) : (
-                <EmptyState title="Aucune intervention" text="Signalez une panne sur l'un de vos sites pour démarrer.">
-                <ButtonLink to="/client/interventions/nouveau" arrow>Signaler une panne</ButtonLink>
+                <EmptyState title="Aucune intervention">
+                <ButtonLink to="/client/interventions/nouveau">Signaler une panne</ButtonLink>
                 </EmptyState>
             )
             )}
 
             {items && items.length > 0 && (
             <div className={`space-y-3 transition-opacity ${loading ? "opacity-60" : ""}`}>
-                <p className="text-sm text-muted">
-                {items.length} intervention{items.length > 1 ? "s" : ""}
-                </p>
                 {items.map((it) => (
                 <InterventionRow key={it._id} intervention={it} />
                 ))}
             </div>
             )}
         </div>
-        <p className="mt-8 text-sm text-muted">
-            Une panne concerne un site ? <Link to="/client/sites" className="font-semibold text-ink underline">Voir mes sites</Link>
-        </p>
         </section>
   );
 }

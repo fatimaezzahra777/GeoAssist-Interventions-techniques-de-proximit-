@@ -1,16 +1,7 @@
-# React + Vite
+# Interface GeoAssist
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Cette application React est servie en développement par Vite. La configuration de connexion à l’API est `VITE_API_URL` (Docker utilise `http://localhost:5000/api`).
 
-Currently, two official plugins are available:
+Depuis ce dossier : `npm install`, puis `npm run dev`. Les commandes de contrôle sont `npm run lint` et `npm run build`.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+Les écrans sont regroupés par parcours (`pages/client`, `pages/technicien`, `pages/shared`). Les appels réseau sont dans `src/api`, les éléments réutilisables dans `src/components`. Le guide complet des fichiers et du fonctionnement est à la racine : [docs/GUIDE_PROJET.md](../docs/GUIDE_PROJET.md).

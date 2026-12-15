@@ -9,6 +9,7 @@ import {
   prochesSchema,
   priseEnChargeSchema,
   changeStatutSchema,
+  addNoteSchema,
 } from "../validators/interventionValidator.js";
 
 const router = Router();
@@ -21,5 +22,6 @@ router.get("/proches", authorize("technicien"), validate(prochesSchema), interve
 router.get("/:id", validate(interventionIdSchema), interventionController.getOne);
 router.patch("/:id/prise-en-charge", authorize("technicien"), validate(priseEnChargeSchema), interventionController.takeOver);
 router.patch("/:id/statut", authorize("technicien"), validate(changeStatutSchema), interventionController.changeStatus);
+router.post("/:id/notes", validate(addNoteSchema), interventionController.addNote);
 
 export default router;

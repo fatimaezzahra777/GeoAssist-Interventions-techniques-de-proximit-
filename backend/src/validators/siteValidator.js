@@ -14,7 +14,7 @@ export const updateSiteSchema = {
     ...idParamsSchema,
     body: Joi.object({
         nom: Joi.string().trim().min(2).max(100),
-        adresse: Joi.string().trim().min(3).max(100),
+        adresse: Joi.string().trim().min(3).max(200),
         secteur: objectId,
         localisation: geoPoint,
     })

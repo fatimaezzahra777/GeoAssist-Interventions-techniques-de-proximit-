@@ -47,3 +47,22 @@ export const changeStatutSchema = {
     }),
   }),
 };
+
+export const addNoteSchema = {
+  ...idParamsSchema,
+  body: Joi.object({
+    texte: Joi.string().trim().min(1).max(1000).required(),
+  }),
+};
+
+export const statsSecteursSchema = {
+  query: Joi.object({
+    debut: Joi.date().iso(),
+    fin: Joi.date().iso(),
+  }).custom((query, helpers) => {
+    if (query.debut && query.fin && query.debut > query.fin) {
+      return helpers.error("date.range");
+    }
+    return query;
+  }).messages({ "date.range": "La date de début doit précéder la date de fin" }),
+};

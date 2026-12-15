@@ -30,24 +30,23 @@ async function seedDatabase() {
   await Promise.all([User.syncIndexes(), Site.syncIndexes(), Intervention.syncIndexes()]);
 
   // 1. Utilisateurs
-  const clientPassword = await bcrypt.hash("AZERTYUIOP", 10);
-  const techPassword = await bcrypt.hash("AZERTYUIOP", 10);
+  const password = await bcrypt.hash("AZERTYUIOP", 10);
   const now = new Date();
 
   const [client1, client2, tech1, tech2, tech3] = await User.create([
-    { nom: "Client 1", email: "client1@gmail.com", motDePasse: clientPassword, role: "client" },
-    { nom: "Client 2", email: "client2@gmail.com", motDePasse: clientPassword, role: "client" },
+    { nom: "Client 1", email: "client1@gmail.com", motDePasse: password, role: "client" },
+    { nom: "Client 2", email: "client2@gmail.com", motDePasse: password, role: "client" },
     {
-      nom: "Technicien 1", email: "tech1@gmail.com", motDePasse: techPassword, role: "technicien",
+      nom: "Technicien 1", email: "tech1@gmail.com", motDePasse: password, role: "technicien",
       disponible: true, localisation: point(-9.24, 32.30), positionMajLe: now,
     },
     {
-      nom: "Technicien 2", email: "tech2@gmail.com", motDePasse: techPassword, role: "technicien",
+      nom: "Technicien 2", email: "tech2@gmail.com", motDePasse: password, role: "technicien",
       disponible: true, localisation: point(-9.25, 32.31), positionMajLe: now,
     },
     {
-      // Technicien libre : sert à tester la recherche et la prise en charge
-      nom: "Technicien 3", email: "tech3@gmail.com", motDePasse: techPassword, role: "technicien",
+      // Compte disponible pour tester la recherche et la prise en charge.
+      nom: "Technicien 3", email: "tech3@gmail.com", motDePasse: password, role: "technicien",
       disponible: true, localisation: point(-9.24, 32.30), positionMajLe: now,
     },
   ]);
@@ -104,6 +103,7 @@ async function seedDatabase() {
         site: item.site._id,
         secteur: item.site.secteur,
         technicien: item.technicien?._id || null,
+        technicienActif: ["affectee", "en_cours"].includes(item.statut) ? item.technicien._id : undefined,
         localisation: item.site.localisation, // copie de la position du site
         statut: item.statut,
         dateCreation: creation,
@@ -114,8 +114,8 @@ async function seedDatabase() {
   );
 
   console.log("Base initialisée avec succès");
-  console.log(`Utilisateurs: 5 | Secteurs: ${3} | Sites: ${sites.length} | Interventions: ${interventions.length}`);
-  console.log("Comptes : client1/client2@gmail.com (Client123) | tech1/tech2/tech3@gmail.com (Tech123)");
+  console.log(`Utilisateurs: 5 | Secteurs: 3 | Sites: ${sites.length} | Interventions: ${interventions.length}`);
+  console.log("Mot de passe de démonstration : AZERTYUIOP (clients et techniciens)");
 }
 
 seedDatabase()

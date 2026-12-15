@@ -72,7 +72,6 @@ export async function takeOver(technicien, id, rayonKm) {
       update: buildTakeOverUpdate(technicien._id),
     });
   } catch (err) {
-
     if (err.code === 11000) throw new AppError("Vous avez déjà une mission active", 409);
     throw err;
   }
@@ -112,4 +111,28 @@ export async function changeStatus(technicien, id, cible) {
   });
   if (!updated) throw new AppError("Transition invalide : l'état de l'intervention a changé", 409);
   return updated;
+}
+
+export async function addNote(user, id, texte) {
+  const ownerField = user.role === "client" ? "client" : "technicien";
+  const note = { texte, auteur: user._id, date: new Date() };
+  const updated = await interventionRepository.addNote({ id, ownerField, ownerId: user._id, note });
+  if (updated) return updated.notes.at(-1);
+
+  const current = await interventionRepository.findById(id);
+  if (!current) throw new AppError("Intervention introuvable", 404);
+  if (idOf(current[ownerField]) !== idOf(user._id)) throw new AppError("Accès refusé à cette intervention", 403);
+  throw new AppError("Une intervention clôturée ne peut plus recevoir de note", 409);
+}
+
+export function statsBySecteur(client, filters) {
+  const asUtcDay = (value) => {
+    if (!value) return undefined;
+    const date = new Date(value);
+    date.setUTCHours(0, 0, 0, 0);
+    return date;
+  };
+  const debut = asUtcDay(filters.debut);
+  const fin = asUtcDay(filters.fin);
+  return interventionRepository.statsBySecteur({ clientId: client._id, debut, fin });
 }
