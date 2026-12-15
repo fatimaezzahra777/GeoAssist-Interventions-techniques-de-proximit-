@@ -9,7 +9,7 @@ import {
   prochesSchema,
   priseEnChargeSchema,
   changeStatutSchema,
-  addNoteSchema
+  addNoteSchema,
 } from "../validators/interventionValidator.js";
 
 const router = Router();

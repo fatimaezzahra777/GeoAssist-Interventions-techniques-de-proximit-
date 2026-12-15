@@ -2,6 +2,7 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { AppError } from "../utils/AppError.js";
 import { userRepository } from "../repositories/userRepository.js";
+import { env } from "../config/env.js";
 
 const MESSAGE_INVALIDE = "Email ou mot de passe incorrecte";
 
@@ -26,8 +27,8 @@ export async function login(email, motDePasse) {
 
     const token = jwt.sign(
         { sub: user._id.toString(), role: user.role },
-        process.env.JWT_SECRET,
-        { expiresIn: process.env.JWT_EXPIRES_IN || "1d" }
+        env.jwtSecret,
+        { expiresIn: env.jwtExpiresIn }
     );
 
     return { token, user: toPublicUser(user) };

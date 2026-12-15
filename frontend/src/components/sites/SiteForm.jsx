@@ -50,15 +50,12 @@ export default function SiteForm({ initial = null, secteurs, busy, error, submit
         {error && <Alert variant="error">{error}</Alert>}
         {locked && (
           <Alert>
-            Ce site a déjà reçu un signalement : son point et son secteur sont figés.
-            Seuls le nom et l'adresse peuvent être modifiés.
+            Le point et le secteur sont figés après le premier signalement.
           </Alert>
         )}
 
-        <Field label="Nom du site" id="nom" value={nom} onChange={change(setNom, "nom")}
-          placeholder="Ex. Entrepôt principal" error={errors.nom} />
-        <Field label="Adresse" id="adresse" value={adresse} onChange={change(setAdresse, "adresse")}
-          placeholder="Ex. 12 rue des Artisans" error={errors.adresse} />
+        <Field label="Nom du site" id="nom" value={nom} onChange={change(setNom, "nom")} error={errors.nom} />
+        <Field label="Adresse" id="adresse" value={adresse} onChange={change(setAdresse, "adresse")} error={errors.adresse} />
 
         <SelectField label="Secteur" id="secteur" value={secteur} onChange={change(setSecteur, "secteur")}
           disabled={locked} error={errors.secteur}>
@@ -70,25 +67,24 @@ export default function SiteForm({ initial = null, secteurs, busy, error, submit
           ))}
         </SelectField>
 
-        <Button type="submit" arrow disabled={busy}>
+        <Button type="submit" disabled={busy}>
           {busy ? "Enregistrement…" : submitLabel}
         </Button>
       </div>
 
       <div>
-        <p className="mb-2 text-sm font-medium">Position du site</p>
+        <p className="mb-2 text-sm font-medium">Position</p>
         <MapView
           className="h-96"
           picked={point}
           onPick={locked ? undefined : pick}
           fit={initial ? [initial.localisation.coordinates] : []}
         />
-        <p className={`mt-2 text-xs ${errors.point ? "text-red-600" : "text-muted"}`}>
-          {errors.point ||
-            (point
-              ? formatCoords(point)
-              : "Cliquez sur la carte pour placer le site.")}
-        </p>
+        {(errors.point || point) && (
+          <p className={`mt-2 text-xs ${errors.point ? "text-red-600" : "text-muted"}`}>
+            {errors.point || formatCoords(point)}
+          </p>
+        )}
       </div>
     </form>
   );

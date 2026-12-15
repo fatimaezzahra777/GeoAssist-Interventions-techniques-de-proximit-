@@ -5,7 +5,6 @@ import { getProches, prendreEnCharge } from "../../api/interventionApi.js";
 import { getErrorMessage } from "../../utils/errors.js";
 import { useActiveMission } from "../../hooks/useActiveMission.js";
 import { boundsAround } from "../../utils/geo.js";
-import Eyebrow from "../../components/common/Eyebrow.jsx";
 import Alert from "../../components/common/Alert.jsx";
 import Button from "../../components/common/Button.jsx";
 import Card from "../../components/common/Card.jsx";
@@ -13,8 +12,6 @@ import EmptyState from "../../components/common/EmptyState.jsx";
 import Field from "../../components/common/Field.jsx";
 import MapView from "../../components/map/MapView.jsx";
 import ResultCard from "../../components/technicien/ResultCard.jsx";
-
-const CHIPS = [1, 5, 10, 25, 50];
 
 export default function TechnicienSearchPage() {
   const { user } = useAuth();
@@ -83,10 +80,7 @@ export default function TechnicienSearchPage() {
 
   return (
     <section className="pt-6">
-      <Eyebrow>Recherche</Eyebrow>
-      <h1 className="mt-5 text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl">
-        Interventions <span className="text-brand">proches</span>.
-      </h1>
+      <h1 className="text-2xl font-semibold">Interventions proches</h1>
 
       <div className="mt-8 grid gap-6 lg:grid-cols-5">
         <div className="space-y-6 lg:col-span-3">
@@ -124,32 +118,8 @@ export default function TechnicienSearchPage() {
                   error={fieldError}
                   className="w-40"
                 />
-                <div className="flex flex-wrap gap-2 pb-1">
-                  {CHIPS.map((c) => (
-                    <button
-                      key={c}
-                      type="button"
-                      onClick={() => changeRayon(c)}
-                      className={`rounded-full border px-4 py-1.5 text-sm font-semibold transition ${
-                        rayonNum === c ? "border-ink bg-ink text-white" : "border-line hover:border-ink"
-                      }`}
-                    >
-                      {c} km
-                    </button>
-                  ))}
-                </div>
               </div>
-              <input
-                type="range"
-                min="0.1"
-                max="50"
-                step="0.1"
-                value={rayonValid ? rayonNum : 5}
-                onChange={(e) => changeRayon(e.target.value)}
-                aria-label="Rayon de recherche"
-                className="w-full accent-brand"
-              />
-              <Button type="submit" arrow disabled={!ready || busy}>
+              <Button type="submit" disabled={!ready || busy}>
                 {busy ? "Recherche…" : "Rechercher"}
               </Button>
             </form>
@@ -158,18 +128,11 @@ export default function TechnicienSearchPage() {
           {error && <Alert variant="error">{error}</Alert>}
 
           {results && results.length === 0 && (
-            <EmptyState
-              title="Aucune demande dans ce rayon"
-              text={`Aucune intervention ouverte à moins de ${searchedRayon} km. Essayez un rayon plus grand.`}
-            />
+            <EmptyState title="Aucune intervention dans ce rayon" />
           )}
 
           {results && results.length > 0 && (
             <div className="space-y-3">
-              <p className="text-sm text-muted">
-                {results.length} demande{results.length > 1 ? "s" : ""} dans un rayon de {searchedRayon} km, de la plus
-                proche à la plus éloignée.
-              </p>
               {results.map((item, i) => (
                 <ResultCard
                   key={item._id}
@@ -183,23 +146,17 @@ export default function TechnicienSearchPage() {
             </div>
           )}
 
-          {!results && !error && ready && (
-            <p className="text-sm text-muted">Choisissez un rayon puis lancez la recherche.</p>
-          )}
         </div>
 
         <div className="lg:col-span-2">
           <div className="lg:sticky lg:top-6">
-            <p className="mb-2 text-sm font-medium">Zone de recherche</p>
+            <p className="mb-2 text-sm font-medium">Carte</p>
             <MapView
               className="h-80 lg:h-[26rem]"
               picked={position}
               circle={position && rayonValid ? { center: position, radiusKm: rayonNum } : null}
               fit={position ? (rayonValid ? boundsAround(position, rayonNum) : [position]) : []}
             />
-            <p className="mt-2 text-xs text-muted">
-              {position ? "Votre position et la zone de recherche." : "Aucune position enregistrée."}
-            </p>
           </div>
         </div>
       </div>

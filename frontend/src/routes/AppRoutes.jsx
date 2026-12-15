@@ -11,12 +11,16 @@ import SitesPage from "../pages/client/SitesPage.jsx";
 import SiteCreatePage from "../pages/client/SiteCreatePage.jsx";
 import SiteEditPage from "../pages/client/SiteEditPage.jsx";
 import InterventionCreatePage from "../pages/client/InterventionCreatePage.jsx";
-import InterventionDetailPage from "../pages/client/interventionDetails.jsx";
+import InterventionDetailPage from "../pages/shared/InterventionDetailPage.jsx";
 import InterventionsPage from "../pages/client/InterventionPage.jsx";
 import MissionsPage from "../pages/technicien/MissionPage.jsx";
+import StatistiquesPage from "../pages/client/StatistiquesPage.jsx";
+
 const clientLinks = [
     { to: "/client", label: "Accueil" },
     { to: "/client/sites", label: "Mes sites" },
+    { to: "/client/interventions", label: "Mes interventions" },
+    { to: "/client/statistiques", label: "Statistiques" },
 ];
 const technicienLinks = [
     { to: "/technicien", label: "Accueil", end: true },
@@ -45,6 +49,7 @@ export default function AppRoutes() {
                 <Route path="interventions" element={<InterventionsPage />} />
                 <Route path="interventions/nouveau" element={<InterventionCreatePage />} />
                 <Route path="interventions/:id" element={<InterventionDetailPage />} />
+                <Route path="statistiques" element={<StatistiquesPage />} />
             </Route>
         </Route>
 

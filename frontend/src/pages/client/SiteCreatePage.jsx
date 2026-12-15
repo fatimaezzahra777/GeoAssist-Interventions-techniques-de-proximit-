@@ -4,7 +4,6 @@ import { getSecteurs } from "../../api/secteursApi.js";
 import { createSite } from "../../api/sitesApi.js";
 import { useAsync } from "../../hooks/useAsync.js";
 import { getErrorMessage } from "../../utils/errors.js";
-import Eyebrow from "../../components/common/Eyebrow.jsx";
 import Alert from "../../components/common/Alert.jsx";
 import EmptyState from "../../components/common/EmptyState.jsx";
 import { ButtonLink } from "../../components/common/Button.jsx";
@@ -29,16 +28,13 @@ export default function SiteCreatePage() {
   };
    return (
     <section className="pt-6">
-      <Eyebrow>Nouveau site</Eyebrow>
-      <h1 className="mt-5 text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl">
-        Placez votre <span className="text-brand">site</span>.
-      </h1>
+      <h1 className="text-2xl font-semibold">Nouveau site</h1>
 
       <div className="mt-8">
-        {loading && <div className="h-96 animate-pulse rounded-3xl bg-white/70" />}
+        {loading && <div className="h-96 animate-pulse rounded-lg bg-white/70" />}
         {error && <Alert variant="error">{error}</Alert>}
         {!loading && !error && secteurs.length === 0 && (
-          <EmptyState title="Aucun secteur actif" text="Aucun secteur n'est disponible pour le moment.">
+          <EmptyState title="Aucun secteur actif">
             <ButtonLink variant="outline" to="/client/sites">Retour aux sites</ButtonLink>
           </EmptyState>
         )}

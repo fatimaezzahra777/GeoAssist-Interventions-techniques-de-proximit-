@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { getSites } from "../../api/sitesApi.js";
 import { useAsync } from "../../hooks/useAsync.js";
-import Eyebrow from "../../components/common/Eyebrow.jsx";
 import Alert from "../../components/common/Alert.jsx";
 import { ButtonLink } from "../../components/common/Button.jsx";
 import EmptyState from "../../components/common/EmptyState.jsx";
@@ -30,12 +29,9 @@ export default function SitesPage() {
     <section className="pt-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <Eyebrow>Mes sites</Eyebrow>
-          <h1 className="mt-5 text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl">
-            Vos sites, <span className="text-brand">localisés</span>.
-          </h1>
+          <h1 className="text-2xl font-semibold">Mes sites</h1>
         </div>
-        <ButtonLink to="/client/sites/nouveau" arrow>
+        <ButtonLink to="/client/sites/nouveau">
           Nouveau site
         </ButtonLink>
       </div>
@@ -55,15 +51,15 @@ export default function SitesPage() {
       {loading && (
         <div className="mt-6 grid gap-4 sm:grid-cols-2">
           {[0, 1, 2, 3].map((i) => (
-            <div key={i} className="h-44 animate-pulse rounded-3xl bg-white/70" />
+            <div key={i} className="h-44 animate-pulse rounded-lg bg-white/70" />
           ))}
         </div>
       )}
 
       {!loading && !error && sites.length === 0 && (
         <div className="mt-6">
-          <EmptyState title="Aucun site pour l'instant" text="Ajoutez votre premier site pour pouvoir signaler une panne.">
-            <ButtonLink to="/client/sites/nouveau" arrow>Créer un site</ButtonLink>
+          <EmptyState title="Aucun site">
+            <ButtonLink to="/client/sites/nouveau">Créer un site</ButtonLink>
           </EmptyState>
         </div>
       )}

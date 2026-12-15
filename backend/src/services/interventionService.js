@@ -74,7 +74,6 @@ export async function takeOver(technicien, id, rayonKm) {
       update: buildTakeOverUpdate(technicien._id),
     });
   } catch (err) {
-
     if (err.code === 11000) throw new AppError("Vous avez déjà une mission active", 409);
     throw err;
   }
@@ -126,8 +125,9 @@ export async function addNote(user, id, texte) {
 
   const note = { texte, auteur: user._id, date: new Date() };
   // Le statut est revérifié dans la requête (la clôture a pu arriver entre-temps)
-  const updated = await interventionRepository.addNote({ id, note });
+  const ownerField = user.role === "client" ? "client" : "technicien";
+  const updated = await interventionRepository.addNote({ id, ownerField, ownerId: user._id, note });
   if (!updated) throw new AppError(CLOTUREE, 409);
 
-  return { texte: note.texte, date: note.date, auteur: { _id: user._id, nom: user.nom, role: user.role } };
+  return updated.notes.at(-1);
 }

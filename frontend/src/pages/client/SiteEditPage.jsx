@@ -4,7 +4,6 @@ import { getSecteurs } from "../../api/secteursApi.js";
 import { getSites, updateSite } from "../../api/sitesApi.js";
 import { useAsync } from "../../hooks/useAsync.js";
 import { getErrorMessage } from "../../utils/errors.js";
-import Eyebrow from "../../components/common/Eyebrow.jsx";
 import Alert from "../../components/common/Alert.jsx";
 import { ButtonLink } from "../../components/common/Button.jsx";
 import SiteForm from "../../components/sites/SiteForm.jsx";
@@ -36,13 +35,10 @@ export default function SiteEditPage() {
 
    return (
     <section className="pt-6">
-      <Eyebrow>Modifier le site</Eyebrow>
-      <h1 className="mt-5 text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl">
-        {site ? <>{site.nom}<span className="text-brand">.</span></> : "Modifier le site"}
-      </h1>
+      <h1 className="text-2xl font-semibold">{site?.nom ?? "Modifier le site"}</h1>
 
       <div className="mt-8">
-        {loading && <div className="h-96 animate-pulse rounded-3xl bg-white/70" />}
+        {loading && <div className="h-96 animate-pulse rounded-lg bg-white/70" />}
         {!loading && error && <Alert variant="error">{error}</Alert>}
         {!loading && !error && !site && (
           <div className="space-y-4">

@@ -9,3 +9,15 @@ http.interceptors.request.use((config) => {
     if (token) config.headers.Authorization = `Bearer ${token}`;
     return config;
 })
+
+http.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    const url = error.config?.url ?? "";
+    if (error.response?.status === 401 && !url.includes("/auth/login") && window.location.pathname !== "/login") {
+      localStorage.removeItem("token");
+      window.location.assign("/login?expired=1");
+    }
+    return Promise.reject(error);
+  }
+);

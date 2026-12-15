@@ -4,7 +4,6 @@ import { getSites } from "../../api/sitesApi.js";
 import { createIntervention } from "../../api/interventionApi.js";
 import { useAsync } from "../../hooks/useAsync.js";
 import { getErrorMessage } from "../../utils/errors.js";
-import Eyebrow from "../../components/common/Eyebrow.jsx";
 import Alert from "../../components/common/Alert.jsx";
 import Button, { ButtonLink } from "../../components/common/Button.jsx";
 import EmptyState from "../../components/common/EmptyState.jsx";
@@ -37,7 +36,7 @@ export default function InterventionCreatePage(){
         if (!site) e.site = "Choisissez le site concerné.";
         else if (selected && !selected.secteur.actif) e.site = "Le secteur de ce site est inactif.";
         if (titre.trim().length < 3) e.titre = "Le titre doit contenir au moins 3 caractères.";
-        if (description.trim().length < 5) e.description = "Décrivez la panne (au moins 5 caractères).";
+        if (description.trim().length < 7) e.description = "Décrivez la panne (au moins 7 caractères).";
         return e;
     };
 
@@ -62,18 +61,15 @@ export default function InterventionCreatePage(){
 
     return (
     <section className="pt-6">
-      <Eyebrow>Nouveau signalement</Eyebrow>
-      <h1 className="mt-5 text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl">
-        Signalez une <span className="text-brand">panne</span>.
-      </h1>
+      <h1 className="text-2xl font-semibold">Nouveau signalement</h1>
 
       <div className="mt-8">
-        {loading && <div className="h-96 animate-pulse rounded-3xl bg-white/70" />}
+        {loading && <div className="h-96 animate-pulse rounded-lg bg-white/70" />}
         {error && <Alert variant="error">{error}</Alert>}
 
         {!loading && !error && sites.length === 0 && (
-          <EmptyState title="Aucun site" text="Créez d'abord un site pour pouvoir signaler une panne.">
-            <ButtonLink to="/client/sites/nouveau" arrow>Créer un site</ButtonLink>
+          <EmptyState title="Aucun site">
+            <ButtonLink to="/client/sites/nouveau">Créer un site</ButtonLink>
           </EmptyState>
         )}
 
@@ -91,11 +87,11 @@ export default function InterventionCreatePage(){
                 ))}
               </SelectField>
               <Field label="Titre" id="titre" value={titre} onChange={change(setTitre, "titre")}
-                placeholder="Ex. Climatisation en panne" error={errors.titre} />
+                error={errors.titre} />
               <TextareaField label="Description" id="description" value={description}
-                onChange={change(setDescription, "description")} placeholder="Décrivez la panne, depuis quand, les symptômes…"
+                onChange={change(setDescription, "description")}
                 error={errors.description} />
-              <Button type="submit" arrow disabled={busy}>
+              <Button type="submit" disabled={busy}>
                 {busy ? "Envoi…" : "Envoyer le signalement"}
               </Button>
             </div>
@@ -111,11 +107,7 @@ export default function InterventionCreatePage(){
                   />
                   <p className="mt-2 text-xs text-muted">{selected.adresse} · {selected.secteur.libelle}</p>
                 </>
-              ) : (
-                <div className="flex h-80 items-center justify-center rounded-3xl border border-dashed border-line bg-white/60 px-6 text-center text-sm text-muted">
-                  Choisissez un site pour voir sa position.
-                </div>
-              )}
+              ) : null}
             </div>
           </form>
         )}

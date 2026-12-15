@@ -95,15 +95,17 @@ class InterventionRepository extends BaseRepository{
         { new: true, runValidators: true }
         );
     }
-     addNote({ id, note }) {
+    addNote({ id, ownerField, ownerId, note }) {
         return this.model.findOneAndUpdate(
-            { _id: id, statut: { $ne: STATUT.TERMINEE } },
+            { _id: id, [ownerField]: ownerId, statut: { $ne: STATUT.TERMINEE } },
             { $push: { notes: note } },
             { new: true, runValidators: true }
-            );
+        )
+        .populate("notes.auteur", "nom role")
+        .select("notes");
     }
 
-     statsBySecteur({ clientId, period = {} }) {
+    statsBySecteur({ clientId, period = {} }) {
     return this.model.aggregate([
       { $match: { client: new mongoose.Types.ObjectId(String(clientId)), ...period } },
       {
@@ -133,9 +135,7 @@ class InterventionRepository extends BaseRepository{
           actif: "$secteur.actif",
           total: 1,
           terminees: 1,
-          delaiMoyenMin: {
-            $cond: [{ $eq: ["$terminees", 0] }, null, { $round: ["$delaiMoyenMin", 1] }],
-          },
+          delaiMoyenMin: { $round: ["$delaiMoyenMin", 1] },
         },
       },
       { $sort: { code: 1 } },

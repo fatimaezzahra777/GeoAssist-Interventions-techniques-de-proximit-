@@ -6,7 +6,7 @@ const styles = {
 
 export default function Alert({ variant = "info", className = "", children }) {
   return (
-    <div role={variant === "error" ? "alert" : "status"} className={`rounded-2xl border px-4 py-3 text-sm ${styles[variant]} ${className}`}>
+    <div role={variant === "error" ? "alert" : "status"} className={`rounded-md border px-4 py-3 text-sm ${styles[variant]} ${className}`}>
       {children}
     </div>
   );
